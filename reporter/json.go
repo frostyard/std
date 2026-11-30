@@ -133,10 +133,7 @@ func (r *JSONReporter) Message(format string, args ...any) {
 }
 
 func (r *JSONReporter) MessagePlain(format string, args ...any) {
-	r.emit(ProgressEvent{
-		Type:    EventTypeMessage,
-		Message: fmt.Sprintf(format, args...),
-	})
+	r.Message(format, args...)
 }
 
 func (r *JSONReporter) Warning(format string, args ...any) {
