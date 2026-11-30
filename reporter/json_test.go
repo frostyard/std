@@ -41,21 +41,25 @@ func TestJSONReporter_Step(t *testing.T) {
 }
 
 func TestJSONReporter_Message(t *testing.T) {
-	var buf bytes.Buffer
-	r := NewJSONReporter(&buf)
+	for name, message := range map[string]func(*JSONReporter, string, ...any){
+		"Message":      (*JSONReporter).Message,
+		"MessagePlain": (*JSONReporter).MessagePlain,
+	} {
+		t.Run(name, func(t *testing.T) {
+			var buf bytes.Buffer
+			message(NewJSONReporter(&buf), "hello %s", "world")
 
-	r.Message("hello %s", "world")
-
-	var event ProgressEvent
-	if err := json.Unmarshal(buf.Bytes(), &event); err != nil {
-		t.Fatalf("failed to parse JSON output: %v", err)
-	}
-
-	if event.Type != EventTypeMessage {
-		t.Errorf("event.Type = %q, want %q", event.Type, EventTypeMessage)
-	}
-	if event.Message != "hello world" {
-		t.Errorf("event.Message = %q, want %q", event.Message, "hello world")
+			var event ProgressEvent
+			if err := json.Unmarshal(buf.Bytes(), &event); err != nil {
+				t.Fatalf("failed to parse JSON output: %v", err)
+			}
+			if event.Type != EventTypeMessage {
+				t.Errorf("event.Type = %q, want %q", event.Type, EventTypeMessage)
+			}
+			if event.Message != "hello world" {
+				t.Errorf("event.Message = %q, want %q", event.Message, "hello world")
+			}
+		})
 	}
 }
 
