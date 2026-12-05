@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-05",
+  "scope": "docs/specs/pr-review-rubric.md",
+  "correction": "The PR review rubric's Build gate row must name `make ci` as the author's pre-push and pre-PR gate (make verify, corrections, docs check, coverage floor), with `make check` only the optional formatting loop and a read-only review on `make verify`: a row that calls `make check` the author-side gate sends authors past the docs and coverage checks.",
+  "evidence": "frostyard/std#126 round-1 blind cross-review blocking finding: docs/specs/pr-review-rubric.md:21 \"Build gate green\" still called `make check` the author-side gate while the updated review prompt and PR template reference that row; this PR updates the row.",
+  "promoted_to": "docs/specs/pr-review-rubric.md"
+}
