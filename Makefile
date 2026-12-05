@@ -1,4 +1,4 @@
-.PHONY: all clean fmt lint lint-version-check vet verify tidy-diff gofmt-check test test-cover coverage-check test-coverage-check tidy check ci corrections-check corrections-base rust-check svu-version-check bump help
+.PHONY: all clean fmt lint lint-version-check vet verify tidy-diff gofmt-check test test-cover coverage-check test-coverage-check docs-check tidy check ci corrections-check corrections-base rust-check svu-version-check bump help
 
 # Go commands
 GO := go
@@ -79,6 +79,16 @@ coverage-check:
 ## test-coverage-check: Self-test scripts/check-coverage.sh against fixture profiles
 test-coverage-check:
 	./scripts/test-coverage-check.sh
+
+## docs-check: Run the docs-integrity gate and its fixture self-test, in the order the Docs integrity job runs them (node scripts/test-check-docs.mjs, then node scripts/check-docs.mjs; needs node from mise install)
+docs-check:
+	@command -v node >/dev/null 2>&1 || { \
+		echo "node not installed; provision every pinned tool with:"; \
+		echo "mise install"; \
+		exit 1; \
+	}
+	node scripts/test-check-docs.mjs
+	node scripts/check-docs.mjs
 
 ## tidy: Tidy go modules
 tidy:
@@ -162,10 +172,11 @@ check: fmt lint vet test test-coverage-check coverage-check
 # `make ci` (core ADR-0073 form 1), so the gate a developer runs and the one
 # GitHub runs are the same command. The workflow's other jobs declare no
 # `needs:` and run in parallel, so there is no CI ordering for this target to
-# mirror. Three workflow jobs have no counterpart here — Security Scan
-# (govulncheck), Docs integrity (`node scripts/check-docs.mjs`), and Release
-# config (goreleaser) — and the workflow's Unit Tests job additionally enforces
-# the 95% coverage floor, which `make check` runs locally. The cross-
+# mirror. Two workflow jobs have no counterpart here — Security Scan
+# (govulncheck) and Release config (goreleaser). The docs steps are the ones the
+# Docs integrity job runs and the coverage floor is the one the Unit Tests job
+# enforces; both now run here too, so a local `make ci` catches those failures
+# before the push. The cross-
 # architecture `_examples/` build below is not exclusive to this target: the
 # workflow's Examples Cross-Arch Build job (`examples-build`) builds the same
 # programs, enumerated by the same scripts/example-dirs.sh, for the same
@@ -179,16 +190,32 @@ check: fmt lint vet test test-coverage-check coverage-check
 # early so they fail fast; the Verify job passes BASE, the pull request's base
 # commit, so a record is never removed, renamed or changed in a pull request. On
 # a push to `main` or a merge-queue branch BASE is empty and the comparison is
-# skipped; both steps need node from `mise install`. Keep this comment, the
-# `## ci` help line, AGENTS.md's Commands block, and docs/org-adrs.md's
-# ADR-0038 and ADR-0044 entries saying the same thing.
-## ci: Canonical local gate, sequential and fail-fast — `make verify` first (tidy diff and no go.sum, gofmt, lint at the pin, vet, tests), then the corrections check (make corrections-check, then make corrections-base against BASE when it is set), then unit+e2e tests with the coverage profile, race, cross-arch build of _examples/, and the Rust crate (make rust-check). Not a mirror of the GitHub workflow (Security Scan, Docs integrity, Release config, and the coverage floor are not run here; the cross-arch example build is also run on GitHub by the Examples Cross-Arch Build job, and the Rust crate check by the Rust crate job); the CI Verify job runs this target with BASE set to the pull request's base commit (core ADR-0038, ADR-0044, ADR-0073 form 1)
+# skipped; both steps need node from `mise install`.
+#
+# The docs step runs the exact commands of the workflow's Docs integrity job,
+# `node scripts/test-check-docs.mjs` (the gate's fixture self-test) then
+# `node scripts/check-docs.mjs` (the gate), before the tests. The coverage step
+# runs the two targets of the workflow's Unit Tests job on the fresh
+# coverage.out that `make test` wrote above, `make test-coverage-check` (the
+# floor script's own fixture self-test) then `make coverage-check` (the 95.0%
+# floor), before the race detector. Both are fail-fast: a broken doc, an
+# unindexed doc, a broken floor script or a regression below the floor stops
+# the gate before any later step.
+#
+# Keep this comment, the `## ci` help line, AGENTS.md's Commands block, and
+# docs/org-adrs.md's ADR-0038 and ADR-0044 entries saying the same thing.
+## ci: Canonical local gate, sequential and fail-fast — `make verify` first (tidy diff and no go.sum, gofmt, lint at the pin, vet, tests), then the corrections check (make corrections-check, then make corrections-base against BASE when it is set), the docs check (make docs-check: node scripts/test-check-docs.mjs, then node scripts/check-docs.mjs), unit+e2e tests with the coverage profile, the coverage floor (make test-coverage-check, then make coverage-check on the fresh coverage.out), race, cross-arch build of _examples/, and the Rust crate (make rust-check). Not a mirror of the GitHub workflow (Security Scan and Release config are not run here; the docs check is also the Docs integrity job, the coverage floor the Unit Tests job, the cross-arch example build the Examples Cross-Arch Build job, and the Rust crate check the Rust crate job); the CI Verify job runs this target with BASE set to the pull request's base commit (core ADR-0038, ADR-0044, ADR-0073 form 1)
 ci: verify
 	@echo "==> ci: corrections"
 	@$(MAKE) --no-print-directory corrections-check
 	@$(MAKE) --no-print-directory corrections-base
+	@echo "==> ci: docs integrity"
+	@$(MAKE) --no-print-directory docs-check
 	@echo "==> ci: unit tests"
 	@$(MAKE) --no-print-directory test
+	@echo "==> ci: coverage floor"
+	@$(MAKE) --no-print-directory test-coverage-check
+	@$(MAKE) --no-print-directory coverage-check
 	@echo "==> ci: race detector"
 	$(GO) test -race -short ./...
 	@echo "==> ci: cross-arch build of _examples/"

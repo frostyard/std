@@ -81,8 +81,8 @@ whichever agent you are:
 ### Commands
 
 ```bash
-make check           # fmt + lint + vet + test + coverage floor — the local gate; run before every PR
-make ci              # canonical local gate: runs make verify first (tidy diff and no go.sum, gofmt, lint at the pin, vet, tests), then the corrections gate (make corrections-check, then make corrections-base against BASE when it is set), then unit+e2e tests with the coverage profile, race, cross-arch build of _examples/, and the Rust crate (make rust-check) — not a mirror of the GitHub workflow; the CI Verify job runs this target with BASE set to the pull request's base commit (core ADR-0038, ADR-0044, ADR-0073 form 1)
+make check           # fmt + lint + vet + test + coverage floor — the optional developer formatting loop (rewrites files with gofmt -w)
+make ci              # canonical local gate: runs make verify first (tidy diff and no go.sum, gofmt, lint at the pin, vet, tests), then the corrections gate (make corrections-check, then make corrections-base against BASE when it is set), the docs check (make docs-check: node scripts/test-check-docs.mjs, then node scripts/check-docs.mjs), unit+e2e tests with the coverage profile, the coverage floor (make test-coverage-check, then make coverage-check on the fresh coverage.out), race, cross-arch build of _examples/, and the Rust crate (make rust-check) — not a mirror of the GitHub workflow; the CI Verify job runs this target with BASE set to the pull request's base commit (core ADR-0038, ADR-0044, ADR-0073 form 1)
 make verify          # credential-free, non-mutating gate (what a read-only reviewer runs): tidy diff, gofmt -l, lint at the exact pin, vet, tests
 make test            # unit + e2e; asserts subprocess coverage and writes the in-process coverage profile
 make lint            # golangci-lint run (.golangci.yml), module + _examples/
@@ -90,6 +90,7 @@ make vet             # go vet, module + _examples/
 make test-cover      # coverage profile + HTML report
 make coverage-check  # enforce the 95.0% total statement-coverage floor on coverage.out
 make test-coverage-check  # self-test scripts/check-coverage.sh with fixture profiles
+make docs-check      # docs-integrity gate and its fixture self-test (node scripts/test-check-docs.mjs, then node scripts/check-docs.mjs)
 make svu-version-check  # fail unless the svu on PATH is the mise.toml pin (make bump runs it first)
 make bump            # tag next semver with svu and push the tag (see Releases)
 make rust-check      # Rust crate in rust/: cargo fmt --check, clippy -D warnings, cargo test, check builds for Windows and macOS, no dependency in cargo tree
@@ -112,11 +113,8 @@ are the same command (core ADR-0044). The two are deliberately not the same
 set:
 
 - **GitHub only** — the Security Scan job (`govulncheck` over the module and
-  the `_examples/` programs), the Docs integrity job
-  (`node scripts/test-check-docs.mjs`, then `node scripts/check-docs.mjs`),
-  and the Release config job (the goreleaser configuration check) have no
-  step in `make ci`. Run `node scripts/check-docs.mjs` yourself after a docs
-  change, and `node scripts/test-check-docs.mjs` after a change to the gate.
+  the `_examples/` programs) and the Release config job (the goreleaser
+  configuration check) have no step in `make ci`.
 - **Both, deliberately identical** — the cross-architecture build of every
   `_examples/` program for `linux/amd64` and `linux/arm64` runs in `make ci`
   *and* in the workflow's Examples Cross-Arch Build job (`examples-build`),
@@ -138,12 +136,22 @@ set:
   byte-identical copy of frostyard/core's script: change it in core, then copy
   it, never here. New records are written by core's
   `scripts/new-correction.mjs`.
-- **Coverage floor** — the workflow's Unit Tests job runs
-  `make test-coverage-check` and `make coverage-check` on top of the test run;
-  `make ci` does not. Locally that floor belongs to `make check`.
+- **Docs integrity** — `make docs-check` runs the exact commands of the
+  workflow's Docs integrity job, in the same order: `node
+  scripts/test-check-docs.mjs` (the gate's fixture self-test), then `node
+  scripts/check-docs.mjs` (every doc indexed, every relative link resolving,
+  every symlink alias intact). It is a named fail-fast step of `make ci`,
+  before the tests, so a docs change that breaks the gate fails locally.
+- **Coverage floor** — after `make test` writes a fresh `coverage.out`,
+  `make ci` runs the two targets of the workflow's Unit Tests job: `make
+  test-coverage-check` (the floor script's fixture self-test), then `make
+  coverage-check` (the 95.0% total statement-coverage floor), before the race
+  detector. The floor therefore belongs to both gates; `make check` still runs
+  the same pair.
 
 `make check` runs `gofmt -w` first, so it may modify files — commit the
-result. `go test ./...` deliberately excludes `_examples/` (underscore
+result. `make ci` is the pre-push gate and does not rewrite files.
+`go test ./...` deliberately excludes `_examples/` (underscore
 directories are invisible to package patterns); the e2e suite in
 [tests/e2e/](tests/e2e/README.md) builds those programs with Go coverage
 instrumentation, runs them with a project-local `GOCOVERDIR`, and fails unless
@@ -337,7 +345,8 @@ harness's independently asserted instrumented-subprocess signal, then the
 95.0% total statement-coverage floor on the in-process profile via
 `make coverage-check`
 ([`scripts/check-coverage.sh`](scripts/check-coverage.sh)) after
-`make test-coverage-check` self-tests it; the profile is uploaded as the
+`make test-coverage-check` self-tests it, as `make ci` now also does; the
+profile is uploaded as the
 `coverage-profile` artifact),
 **Race Detection** (`go test -race -short ./...`), **Examples Cross-Arch
 Build** (every `_examples/` program directory `GOOS=linux GOARCH=amd64` and
@@ -346,8 +355,11 @@ core ADR-0038), **Verify** (`make ci`, the canonical gate, in 1 step: form 1
 of ADR-0073, the CI entry of the ADR-0071 row B12; `make ci` runs `make
 verify` first, which covers the tidy diff and the absent `go.sum`, `gofmt`,
 the linter at the pin, `go vet` over the module and the `_examples/`
-programs, and the tests — so the job repeats no step by hand. It installs
-Node from `mise.lock` and checks out the full history (`fetch-depth: 0`) so
+programs, and the tests — so the job repeats no step by hand. After the
+corrections check it runs the Docs integrity commands and the coverage-floor
+pair, so the local gate and the hosted jobs agree on those too. It installs
+Node from `mise.lock` (for the corrections and docs steps) and checks out the
+full history (`fetch-depth: 0`) so
 that its `BASE: ${{ github.event.pull_request.base.sha }}` resolves: the gate's
 first step after `make verify` is the corrections check, which compares the
 records in [.memory/corrections/](.memory/README.md) with the pull request's
@@ -427,8 +439,9 @@ are operator acts (see Agent limits below).
   [docs/specs/pr-review-rubric.md](docs/specs/pr-review-rubric.md); the
   review procedure for agents is
   [.github/prompts/review.prompt.md](.github/prompts/review.prompt.md).
-- Before opening a PR: `make check` green, `node scripts/check-docs.mjs`
-  green, docs updated (below).
+- Before opening a PR: `make ci` green (it includes the docs check and the
+  coverage floor), docs updated (below). `make check` is the optional
+  developer formatting loop.
 - Issues use the templates in `.github/ISSUE_TEMPLATE/`; blank issues stay
   enabled.
 

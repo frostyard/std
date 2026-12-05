@@ -214,22 +214,24 @@ Examples use a `-format` command-line flag to select between `text`, `json`, and
 ## Build & Test
 
 ```bash
-make check           # Pre-commit: fmt + lint + vet + test + coverage self-test + 95% floor
+make ci              # Canonical gate (what CI's Verify job runs): verify, corrections, docs, coverage floor, race, cross-arch, Rust
+make check           # Optional developer formatting loop: fmt + lint + vet + test + coverage self-test + 95% floor
 make test            # Run all tests (unit + tests/e2e)
 make lint            # Run golangci-lint (.golangci.yml)
 make test-cover      # Tests with coverage + HTML report
 make bump            # Tag next semver with svu and push (triggers release.yml)
 make rust-check      # Rust crate: fmt, clippy, tests, Windows/macOS check builds, no dependency
 make corrections-check  # Corrections gate: the form of every record in .memory/corrections/
-node scripts/check-docs.mjs   # Docs-integrity gate
+make docs-check      # Docs-integrity gate and its fixture self-test (node scripts/test-check-docs.mjs, then node scripts/check-docs.mjs)
 ```
 
 CI (`.github/workflows/ci.yml`) runs Lint, Security Scan, Unit Tests, Race
 Detection, Examples Cross-Arch Build (the same cross-compilation `make ci` runs
 locally), Verify (`make ci`, the canonical gate, in 1 step — core ADR-0073
 form 1, so the hosted gate and the local one are the same command and `make ci`
-runs `make verify` first), Rust crate (`make rust-check`, also the last step of
-`make ci`), Docs integrity, and Release config on every
+runs `make verify` first, then the corrections, docs and coverage checks), Rust
+crate (`make rust-check`, also the last step of `make ci`), Docs integrity, and
+Release config on every
 PR, every push to `main`, and every merge-queue branch (`merge_group`);
 the loop around it — template, rubric, gates, corrections, metric, release
 path — is described in [quality-loop.md](quality-loop.md).
