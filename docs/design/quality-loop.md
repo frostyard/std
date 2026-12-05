@@ -65,7 +65,9 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
     [`scripts/check-coverage.sh`](../../scripts/check-coverage.sh) (`make
     coverage-check`, ported from frostyard/clix and updex), after self-testing
     that script against fixture profiles (`make test-coverage-check`) so a
-    broken checker cannot silently pass a regression. The profile is uploaded
+    broken checker cannot silently pass a regression. `make ci` runs the same
+    pair, in the same order, on the fresh profile `make test` wrote, before the
+    race detector. The profile is uploaded
     as the `coverage-profile` artifact. Separately, the e2e harness builds
     every `_examples/*` program with Go coverage instrumentation, runs every
     output mode with a project-local `GOCOVERDIR`, and rejects missing or zero
@@ -104,8 +106,8 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
     history (`fetch-depth: 0`) for it, so a pull request can add a record and
     fill an empty `promoted_to` once, and can never remove, rename or rewrite
     one (core ADR-0081). On a push or merge-group event `BASE` is empty and the
-    comparison is skipped. The job installs Node from `mise.lock` for the 2
-    steps.
+    comparison is skipped. The job installs Node from `mise.lock` for the
+    corrections and docs steps.
   - *Docs integrity* (`docs-gate`): `node scripts/check-docs.mjs` checks
     docs-index coverage, relative-link integrity, symlink resolution, and the
     metric's pinned headings against
@@ -126,8 +128,14 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
     `x86_64-apple-darwin`, and a `cargo tree` that holds only the crate
     ([ADR-0003](../adr/0003-rust-crate-frostyard-problems-in-rust-folder.md)).
     `make ci` runs the same target as its last step.
-  - `make check` (fmt → lint → vet → test) reproduces the Go half locally,
-    including both passes over the example programs.
+  - `make ci` also runs `make docs-check` before the tests — the exact 2
+    commands of the Docs integrity job, in the same order
+    (`node scripts/test-check-docs.mjs`, then `node scripts/check-docs.mjs`) —
+    and the coverage pair of the Unit Tests job, so the docs gate and the
+    coverage floor fail locally instead of only on GitHub.
+  - `make check` (fmt → lint → vet → test) remains the optional developer
+    formatting loop and reproduces the Go half locally, including both passes
+    over the example programs.
 
 ### Example programs are analyzed explicitly
 
@@ -196,10 +204,11 @@ must rely on a trusted validation run before tagging.
 Re-run every gate locally before pushing:
 
 ```
-make check
-node scripts/check-docs.mjs
-go test -race -short ./...        # what the Race Detection job runs
-make ci                           # what the Verify job runs; includes the Examples Cross-Arch Build
+make ci                           # the canonical gate, what the Verify job runs: verify, corrections, docs, coverage floor, race, cross-arch, Rust
+make check                        # optional developer formatting loop (rewrites files with gofmt -w)
+make docs-check                   # the docs gate alone: the fixture self-test, then the gate
+make test-coverage-check          # the coverage floor's self-test alone
+make coverage-check               # the 95.0% floor alone, on an existing coverage.out
 make corrections-check            # the corrections gate alone: the form of every record
 make corrections-base BASE=origin/main   # ... plus the append-only comparison with a base commit
 ```

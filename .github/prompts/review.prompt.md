@@ -25,11 +25,16 @@ checks, or claim verification passed without evidence from the pull request.
    [PR review rubric](../../docs/specs/pr-review-rubric.md)
    (`docs/review-rubric.md` resolves to the same file). Check each row
    independently; cite file and line for every failure.
-3. Run the gates the rubric names:
-   - `make check` (gofmt, golangci-lint with `.golangci.yml`, `go test -v
-     ./...` including `tests/e2e`)
+3. Run the gates the rubric names, read-only:
+   - `make verify` — the credential-free, non-mutating gate (tidy diff,
+     `gofmt -l`, golangci-lint with `.golangci.yml` at the pin, `go vet`,
+     `go test ./...`); do not run `make check` or `make fmt` on the author's
+     tree, because they rewrite files
+   - `node scripts/check-docs.mjs` (the docs gate; `make docs-check` adds its
+     fixture self-test)
    - `go test -race -short ./...`
-   - `node scripts/check-docs.mjs`
+   - the author's `make ci` result — the canonical gate CI's Verify job runs,
+     which includes all of the above plus the coverage floor
 4. If the diff changes the `Reporter` interface, `ProgressEvent`, or any
    implementation's output, verify
    [docs/specs/reporter-package.md](../../docs/specs/reporter-package.md) and

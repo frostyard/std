@@ -28,10 +28,15 @@ the diff, L3 skim, L4 title and CI. -->
 
 <!-- The build gate from AGENTS.md — run before opening the PR. -->
 
-- [ ] `make check` — gofmt leaves no diff, `golangci-lint run`
-      (`.golangci.yml`) clean, `go test -v ./...` green (unit + `tests/e2e`),
-      and the 95.0% coverage floor holds
-- [ ] `make ci` — the canonical gate, which CI's Verify job runs
+- [ ] `make ci` — the canonical gate, which CI's Verify job runs: `make
+      verify`, the corrections check, `make docs-check` (the docs gate and its
+      fixture self-test), unit + `tests/e2e` with the coverage profile, the
+      95.0% coverage floor (`make test-coverage-check`, then `make
+      coverage-check`), the race detector, the cross-arch `_examples/` build,
+      and the Rust crate
+- [ ] `make check` — optional developer formatting loop: `gofmt -w`,
+      `golangci-lint run` (`.golangci.yml`), `go test -v ./...` and the
+      coverage floor
 - [ ] `go test -race -short ./...` green
 - [ ] `go.mod` still declares no dependencies (stdlib only)
 - [ ] New or changed behavior has focused tests, including failure paths;
@@ -61,6 +66,5 @@ the diff, L3 skim, L4 title and CI. -->
 
 <!-- Paste evidence the gates ran locally. -->
 
-- [ ] `node scripts/check-docs.mjs` green
 - [ ] Checked against the
       [PR review rubric](https://github.com/frostyard/std/blob/main/docs/specs/pr-review-rubric.md)
