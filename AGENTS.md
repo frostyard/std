@@ -92,7 +92,7 @@ make coverage-check  # enforce the 95.0% total statement-coverage floor on cover
 make test-coverage-check  # self-test scripts/check-coverage.sh with fixture profiles
 make docs-check      # docs-integrity gate and its fixture self-test (node scripts/test-check-docs.mjs, then node scripts/check-docs.mjs)
 make svu-version-check  # fail unless the svu on PATH is the mise.toml pin (make bump runs it first)
-make bump            # tag next semver with svu and push the tag (see Releases)
+make bump            # tag next semver with svu and push the tag (see Releases and dependencies)
 make rust-check      # Rust crate in rust/: cargo fmt --check, clippy -D warnings, cargo test, check builds for Windows and macOS, no dependency in cargo tree
 make corrections-check   # the format of every record in .memory/corrections/ (node scripts/check-corrections.mjs, no comparison)
 make corrections-base BASE=<ref>  # also compare the records with BASE: append-only, no record removed, renamed or changed (make ci runs it; CI passes the pull request's base commit)
@@ -403,7 +403,7 @@ moves after the label or when CI is not green at the label, and writes a
 merges. The caller is pinned to a full core commit SHA, and the job checks
 out nothing.
 
-## Releases
+## Releases and dependencies
 
 std is a library: a release is a Git tag plus a GitHub release with a
 changelog — no binaries, packages, or archives.
@@ -426,6 +426,23 @@ changelog — no binaries, packages, or archives.
 
 Agents never run `make bump`, push tags, or edit a published release; those
 are operator acts (see Agent limits below).
+
+Dependencies and consumers:
+
+- **The Go module has no dependencies.** `go.mod` holds the module path and
+  the `go` line, with no `require`, `replace`, or `toolchain` entry, and
+  there is no `go.sum`; every package in the module is stdlib only (see
+  Conventions), and `make verify` (`tidy-diff`) fails if a `go.sum` appears.
+- **The Rust crate in `rust/` has its own rule**: Rust standard library
+  only, with `rust/Cargo.lock` committed (see Architecture above). The Go
+  module's stdlib-only rule covers the Go packages.
+- **Verified consumers**: these frostyard repositories require
+  `github.com/frostyard/std` on their default branch, with the version in
+  their own `go.mod`:
+  [frostyard/clix](https://github.com/frostyard/clix/blob/main/go.mod) and
+  [frostyard/updex](https://github.com/frostyard/updex/blob/main/go.mod).
+  The list is not exhaustive: any repository can require the module, and
+  this file does not pin the version.
 
 ## Commits and pull requests
 
