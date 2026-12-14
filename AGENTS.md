@@ -63,7 +63,7 @@ whichever agent you are:
   warns when the installed version differs, and fails on findings; CI
   installs the same lock through `jdx/mise-action`
 - [`svu`](https://github.com/caarlos0/svu) only for `make bump`, pinned in
-  `mise.toml` (3.4.1; `mise install` provides it). svu reads `.svu.yml` only
+  `mise.toml` (3.4.4; `mise install` provides it). svu reads `.svu.yml` only
   from v3 on, so `make bump` runs `make svu-version-check` first and refuses
   any other release on `PATH` (an older `go install`ed svu ignores the config)
 - **Rust 1.99.1** only for `make rust-check` (the crate in `rust/`), pinned
@@ -338,7 +338,7 @@ cargo command runs `--locked`.
 **Lint** (the golangci-lint release
 `mise.toml` pins, installed from `mise.lock` by `jdx/mise-action`, with
 `.golangci.yml`, over the module and the `_examples/` programs), **Security Scan** (`govulncheck ./...` with
-`golang.org/x/vuln/cmd/govulncheck@v1.7.0` pinned — reachable Go
+`golang.org/x/vuln/cmd/govulncheck@v1.11.0` pinned — reachable Go
 standard-library advisories, since the module has no dependencies), **Unit
 Tests** (`go test -v ./...` with an in-process coverage profile, plus the e2e
 harness's independently asserted instrumented-subprocess signal, then the
