@@ -214,6 +214,32 @@ func TestCrashOutputInProcess(t *testing.T) {
 	}
 }
 
+func TestCrashOutputBracketedStateDirectory(t *testing.T) {
+	sock, c := listen(t)
+	resetRate(t)
+	resetCrash(t)
+	state := filepath.Join(t.TempDir(), "app [work]")
+	t.Setenv("STATE_DIRECTORY", state)
+	dir := filepath.Join(state, "frostyard-problems", testApp)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	old := filepath.Join(dir, "old.crash")
+	writeFile(t, old, crashFixturePanic)
+
+	r := New(testApp, "2.0.0", ComponentCLI, WithSocket(sock))
+	if err := r.CrashOutput(); err != nil {
+		t.Fatalf("CrashOutput = %v", err)
+	}
+	rec := readRecord(t, c)
+	if rec["MESSAGE"] != "panic: boom" || rec["FROSTYARD_APP_VERSION"] != "1.2.3" {
+		t.Errorf("record = %q, want the leftover panic and version", rec)
+	}
+	if _, err := os.Stat(old); !os.IsNotExist(err) {
+		t.Errorf("processed crash file should be gone, stat error = %v", err)
+	}
+}
+
 func TestCrashOutputErrors(t *testing.T) {
 	resetCrash(t)
 	clearStateEnv(t)

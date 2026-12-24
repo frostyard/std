@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/debug"
-	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -145,14 +144,16 @@ func (r *Recorder) processLeftovers(dir string) {
 // suffix, in name order, and stops after handle returned true
 // crashMaxPerStart times.
 func forEachCapped(dir, suffix string, handle func(string) bool) {
-	paths, _ := filepath.Glob(filepath.Join(dir, "*"+suffix))
-	slices.Sort(paths)
+	// ReadDir takes a literal path and returns entries sorted by name.
+	// Process whatever entries were read even if the read was incomplete.
+	entries, _ := os.ReadDir(dir)
 	done := 0
-	for _, p := range paths {
+	for _, entry := range entries {
 		if done == crashMaxPerStart {
 			return
 		}
-		if handle(p) {
+		name := entry.Name()
+		if strings.HasSuffix(name, suffix) && handle(filepath.Join(dir, name)) {
 			done++
 		}
 	}
