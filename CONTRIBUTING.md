@@ -20,6 +20,9 @@ While you work, `make test` runs the Go tests and `make rust-check` checks the
 Rust crate. `make fmt` formats Go; run `cargo fmt` in `rust/` for Rust. The Go
 and Rust rules for problem records must match, so change both together.
 
+For docs changes, run `make docs-check` to run just the docs gate and its
+fixture tests. This also works when your checkout path contains spaces.
+
 ## Propose a change
 
 Open a pull request and tell us:
