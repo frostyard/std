@@ -155,9 +155,10 @@ that one script, which is what keeps the
 that local and CI findings agree, and means a new `_examples/<program>/` is
 analyzed without editing [ci.yml](../../.github/workflows/ci.yml) or the
 [`Makefile`](../../Makefile).
-- **Learn** — corrections land in
+- **Learn** — a test that catches a mistake is its record; only a lesson
+  worth keeping that no test can catch lands in
   [.memory/corrections/](../../.memory/README.md) (1 file for each record,
-  five-field schema, never removed or renamed; core ADR-0081) and are promoted
+  five-field schema, never removed or renamed; core ADR-0081, ADR-0098) and is promoted
   into `AGENTS.md`, docs, or skills; promotion is the only sanctioned
   duplication. The inbox is checked, not trusted: `make corrections-check`
   validates every record with
