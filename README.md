@@ -57,6 +57,10 @@ mise install   # golangci-lint, svu, Rust
 make ci        # the canonical gate (what CI's Verify job runs)
 ```
 
+`make ci` and `make check` apply the 95% coverage floor to the profile from
+that run. See the [quality loop](docs/design/quality-loop.md) for the local
+checks and how they relate to CI.
+
 Design and invariants: [docs/design/overview.md](docs/design/overview.md).
 
 ## Where to go next

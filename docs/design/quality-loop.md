@@ -133,9 +133,12 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
     (`node scripts/test-check-docs.mjs`, then `node scripts/check-docs.mjs`) —
     and the coverage pair of the Unit Tests job, so the docs gate and the
     coverage floor fail locally instead of only on GitHub.
-  - `make check` (fmt → lint → vet → test) remains the optional developer
-    formatting loop and reproduces the Go half locally, including both passes
-    over the example programs.
+  - `make check` (fmt → lint → vet → test for serial Make) remains the
+    optional developer formatting loop and reproduces the Go half locally,
+    including both passes over the example programs. Like `make ci`, it
+    grades coverage only after `make test` succeeds, even under `make -j`.
+    `make test` discards any old `coverage.out` and uses an absolute path so
+    Go writes the fresh profile in the checkout regardless of `-outputdir`.
 
 ### Example programs are analyzed explicitly
 

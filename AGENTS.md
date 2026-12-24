@@ -147,8 +147,11 @@ set:
   `make ci` runs the two targets of the workflow's Unit Tests job: `make
   test-coverage-check` (the floor script's fixture self-test), then `make
   coverage-check` (the 95.0% total statement-coverage floor), before the race
-  detector. The floor therefore belongs to both gates; `make check` still runs
-  the same pair.
+  detector. `make test` removes stale `coverage.out` first, writes the new
+  profile in the checkout even with `GOFLAGS=-outputdir`, and fails if Go
+  does not write one. Both `make ci` and `make check` wait for this step to
+  succeed before grading, including under parallel Make. A standalone
+  `make coverage-check` still grades the existing `coverage.out`.
 
 `make check` runs `gofmt -w` first, so it may modify files — commit the
 result. `make ci` is the pre-push gate and does not rewrite files.
