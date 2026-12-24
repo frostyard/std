@@ -266,10 +266,11 @@ bump: svu-version-check
 		echo "Working directory not clean. Commit or stash first."; \
 		exit 1; \
 	fi
-	@version=$$(svu next); \
-		git tag -a $$version -m "Version $$version"; \
+	@version=$$(svu next) || exit $$?; \
+		[ -n "$$version" ] || { echo "svu next returned no version" >&2; exit 1; }; \
+		git tag -a "$$version" -m "Version $$version" || exit $$?; \
 		echo "Tagged $$version"; \
-		git push origin $$version
+		git push origin "$$version"
 
 ## help: Show this help message
 help:
