@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Fixture-based self-test for scripts/check-docs.mjs. It proves the
-// code-span rule, plus the repository's baseline valid and dead-link cases.
+// Fixture-based self-test for scripts/check-docs.mjs. It tests the
+// code-span rule and valid and dead-link cases with and without path spaces.
 // Zero dependencies; Node >= 24.
 import {
   cpSync,
@@ -100,6 +100,8 @@ function assertCase(name, text, wantCode) {
 
 assertCase("valid-fixture-passes", "# Example\n", 0);
 assertCase("plain-dead-link-fails", "[x](missing.md)\n", 1);
+assertCase("valid fixture with spaces", "# Example\n", 0);
+assertCase("dead link with spaces in checkout path", "[x](missing.md)\n", 1);
 
 assertCase("escaped-backticks-guard-a-real-link", "\\` [x](missing.md) \\`\n", 1);
 assertCase("spans-match-by-backtick-run-length", "`` a ` `` [x](missing.md)\n", 1);

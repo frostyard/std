@@ -6,8 +6,9 @@
 // dependencies; Node >= 24. Run: node scripts/check-docs.mjs
 import { readFileSync, readdirSync, lstatSync, existsSync, realpathSync } from "node:fs";
 import { join, dirname, resolve, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(new URL(import.meta.url).pathname), "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const thresholds = JSON.parse(readFileSync(join(root, ".coverage-thresholds.json"), "utf8"));
 
 if (thresholds.never_relax !== true) {
