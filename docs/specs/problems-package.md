@@ -134,7 +134,8 @@ an error with the exit status and at most 1024 bytes of stderr.
   count), then `frostyard-problems/<appID>`. Folders are made with mode
   0700, files have mode 0600. No usable variable: `CrashOutput` returns an
   error.
-- Step 1, leftovers: for each `*.crash` file, sorted by name, open it with
+- Step 1 scans that folder literally, even if its path contains glob
+  characters. For each `.crash` file, sorted by name, open it with
   `O_NOFOLLOW` and try `flock(LOCK_EX|LOCK_NB)`. A lock that fails means a
   live process owns the file: skip it. Else read at most 64 KiB, turn it
   into at most 1 record, and remove the file. At most 8 files are handled
