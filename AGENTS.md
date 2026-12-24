@@ -480,9 +480,10 @@ Dependencies and consumers:
   at the tool layer: never merge a PR, approve your own work, publish a
   release, push to `main`, or force-push; pushing a branch and dispatching a
   workflow ask first; `.env` and secrets are unreadable.
-- Corrections that should outlive a session go in
+- A test that catches a corrected mistake is its record. A lesson worth
+  keeping that no test can catch goes in
   [.memory/corrections/](.memory/README.md) (1 file for each record, five fields)
-  and are promoted into this file, a doc, or a skill; `make corrections-check`
+  and is promoted into this file, a doc, or a skill; `make corrections-check`
   checks the form of every record and `make ci` (with `BASE`) confines a pull
   request to appending and to filling an empty `promoted_to`; session
   continuity goes in [.claude/session-summary.md](.claude/session-summary.md).
