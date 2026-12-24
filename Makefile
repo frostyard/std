@@ -64,8 +64,11 @@ vet:
 		$(GO) vet $$dirs || exit 1
 
 ## test: Run tests, assert instrumented example-subprocess reporter coverage, and write the in-process reporter and problems profile to coverage.out
+# An absolute profile path is unaffected by GOFLAGS=-outputdir.
 test:
-	$(GO) test -v -coverprofile=coverage.out -covermode=atomic -coverpkg=github.com/frostyard/std/reporter,github.com/frostyard/std/problems ./...
+	rm -f coverage.out
+	$(GO) test -v -coverprofile="$$PWD/coverage.out" -covermode=atomic -coverpkg=github.com/frostyard/std/reporter,github.com/frostyard/std/problems ./...
+	@test -s coverage.out || { echo "test: go test did not write a nonempty coverage.out" >&2; exit 1; }
 
 ## test-cover: Run tests with coverage (writes coverage.out plus an HTML report)
 test-cover:
@@ -163,7 +166,10 @@ corrections-base:
 	fi
 
 ## check: Run fmt, lint, vet, test, and the coverage floor
-check: fmt lint vet test test-coverage-check coverage-check
+# Grade only after the producer and floor self-test have both succeeded,
+# even when the prerequisites run in parallel.
+check: fmt lint vet test test-coverage-check
+	@$(MAKE) --no-print-directory coverage-check
 
 # `ci` is this repository's canonical local gate (core ADR-0038, ADR-0044), not
 # a reproduction of the GitHub Actions workflow. It runs `make verify` first
