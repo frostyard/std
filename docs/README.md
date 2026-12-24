@@ -28,6 +28,8 @@ Org-wide decisions binding this repo are listed in [org-adrs.md](org-adrs.md).
   — stdlib only, the panic hook records and then calls the previous hook,
   the "crate that installs the hook" location rule, a no-op on other OSes, Rust pinned
   in `mise.toml`, a cargo CI job, and a cargo git dependency on a std tag
+- [0004 — Give contributors their own guide](adr/0004-give-contributors-their-own-guide.md)
+  — `CONTRIBUTING.md` is a regular file, not an alias; amends 0001 in part
 
 ### Design
 

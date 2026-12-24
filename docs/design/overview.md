@@ -53,7 +53,7 @@ Beside the Go module, the folder `rust/` holds the Rust crate `frostyard-problem
 ├── docs/                  # All docs, core's four-category shape (formerly yeti/)
 │   ├── README.md          # Category table + index of every doc
 │   ├── org-adrs.md        # Core ADRs binding this repo
-│   ├── adr/               # Repo-local decisions — 0001 (conformance aliases), 0002 (problems: journal only), 0003 (Rust crate in rust/)
+│   ├── adr/               # Repo-local decisions — 0001 (conformance aliases), 0002 (problems: journal only), 0003 (Rust crate in rust/), 0004 (contributor guide)
 │   ├── design/            # Living architecture docs — this file, quality-loop.md
 │   ├── specs/             # Exact contracts — reporter-package.md, problems-package.md, PR rubric, PR metric
 │   ├── plans/             # Design documents and implementation plans
@@ -80,8 +80,9 @@ Beside the Go module, the folder `rust/` holds the Rust crate `frostyard-problem
 ├── Makefile               # Build/test/lint targets; verify, check and ci are the gate triad
 ├── README.md              # Front page, kind `library` (core ADR-0072)
 ├── SECURITY.md            # Supported versions, private reporting, scope (row B14)
-└── AGENTS.md              # Canonical agent instructions + contributing guide
-                           # (CLAUDE.md, GEMINI.md, CONTRIBUTING.md, .cursorrules,
+├── CONTRIBUTING.md        # Guide for contributors, a regular file (ADR-0004)
+└── AGENTS.md              # Canonical agent instructions
+                           # (CLAUDE.md, GEMINI.md, .cursorrules and
                            #  .github/copilot-instructions.md symlink to it)
 ```
 
@@ -255,7 +256,9 @@ repository. Deny by default; read/write/run-tests allowed; issues, PRs, and
 follow-ups review-required; `.github/workflows/**` and the release surface
 are review-required at high risk. `.claude/settings.json` enforces the same
 limits at the tool layer. Rationale:
-[ADR-0001](../adr/0001-acmm-conformance-via-canonical-aliases.md).
+[ADR-0001](../adr/0001-acmm-conformance-via-canonical-aliases.md), amended in
+part by [ADR-0004](../adr/0004-give-contributors-their-own-guide.md) (the
+contributor guide).
 
 ## Related Plans
 
