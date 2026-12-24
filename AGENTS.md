@@ -413,7 +413,9 @@ changelog — no binaries, packages, or archives.
    `svu` is the `mise.toml` pin (`make svu-version-check`), runs `make
    check`, asks [`svu next`](.svu.yml) for the next semantic version from
    the Conventional Commit history (`v0` tags, `always: true`), creates an
-   annotated tag, and pushes it.
+   annotated tag, and pushes it. A failed or empty `svu next` or a failed
+   tag creation stops the recipe before push. A failed push is reported as
+   an error and leaves the local tag in place.
 2. The pushed tag triggers
    [`.github/workflows/release.yml`](.github/workflows/release.yml), which
    runs GoReleaser Pro (`goreleaser release --clean`) with

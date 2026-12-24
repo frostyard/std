@@ -241,11 +241,14 @@ path — is described in [quality-loop.md](quality-loop.md).
 
 `make bump` tags the next semver (svu, `.svu.yml`) and pushes the tag; it
 first refuses any svu other than the `mise.toml` pin (`make
-svu-version-check`), because svu reads `.svu.yml` only from v3 on;
-`.github/workflows/release.yml` then runs GoReleaser Pro with
-`.goreleaser.yaml` — builds skipped, changelog grouped by Conventional Commit
-type, GitHub release under `frostyard/std` (`prerelease: auto`). Consumers
-fetch tags through the Go module proxy; nothing else is published.
+svu-version-check`), because svu reads `.svu.yml` only from v3 on. It stops
+without pushing if `svu next` fails or returns no version, or if Git cannot
+create the tag. A push failure returns an error and leaves the local tag in
+place. After a successful push, `.github/workflows/release.yml` runs
+GoReleaser Pro with `.goreleaser.yaml` — builds skipped, changelog grouped by
+Conventional Commit type, and a GitHub release under `frostyard/std` with
+`prerelease: auto`. Consumers fetch tags through the Go module proxy; nothing
+else is published.
 
 ## Agent governance
 
