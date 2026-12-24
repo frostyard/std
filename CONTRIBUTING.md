@@ -13,7 +13,7 @@ clone:
 
 ```sh
 mise install   # Go, Rust, Node.js and the linter, at this project's versions
-make ci        # everything: Go and Rust checks and tests
+make ci        # the full local gate: Go and Rust checks and tests
 ```
 
 While you work, `make test` runs the Go tests and `make rust-check` checks the
@@ -28,8 +28,9 @@ Open a pull request and tell us:
 - how you tested it;
 - anything you are unsure about.
 
-Start the title with the kind of change, for example `fix: ...`, `feat: ...` or
-`docs: ...`. Maintainers take care of review levels, labels and internal records.
+Start the title with the kind of change and the part it touches, for example
+`fix(reporter): ...` or `docs(readme): ...`. Maintainers take care of review
+levels, labels and internal records.
 
 [How we work at Frostyard](https://github.com/frostyard/core/blob/main/CONTRIBUTING.md)
 explains who decides, what review a change needs, and what to expect.
