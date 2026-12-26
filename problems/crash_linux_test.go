@@ -366,6 +366,24 @@ func TestRecoverPanicCrashOutputSubprocess(t *testing.T) {
 	expectNone(t, c)
 }
 
+func TestRecoverPanicReplayedAfterSendFailure(t *testing.T) {
+	state := "STATE_DIRECTORY=" + t.TempDir()
+	missing := "PROBLEMS_TEST_SOCKET=" + filepath.Join(t.TempDir(), "j")
+	if code, stderr := runHelper(t, "recover-crash", state, missing); code != 2 {
+		t.Fatalf("crash run: exit code = %d, want 2; stderr:\n%s", code, stderr)
+	}
+
+	// A panic that could not be recorded at crash time is reported at the next start.
+	sock, c := listen(t)
+	if code, stderr := runHelper(t, "leftover", state, "PROBLEMS_TEST_SOCKET="+sock); code != 0 {
+		t.Fatalf("leftover run: exit code = %d; stderr:\n%s", code, stderr)
+	}
+	if rec := readRecord(t, c); rec["FROSTYARD_CLASS"] != "panic" || rec["MESSAGE"] != "panic: helper boom [recovered, repanicked]" {
+		t.Errorf("record = %q, want the leftover panic", rec)
+	}
+	expectNone(t, c)
+}
+
 // TestCrashOutputCreateWindow runs a leftover scan of a concurrent start in
 // the window after the own crash file is created and before it is locked.
 // The scan must not remove the file of the live process.
