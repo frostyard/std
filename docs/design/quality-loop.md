@@ -1,7 +1,8 @@
 # Quality loop
 
 Living document. Rationale:
-[ADR-0001](../adr/0001-acmm-conformance-via-canonical-aliases.md).
+[ADR-0001](../adr/0001-acmm-conformance-via-canonical-aliases.md) and
+[ADR-0005](../adr/0005-retire-the-rust-problem-writer.md).
 Contracts: [specs/pr-review-rubric.md](../specs/pr-review-rubric.md),
 [specs/pr-acceptance-metric.md](../specs/pr-acceptance-metric.md).
 `docs/quality.md` is a conformance alias for this file (ADR-0001); this page
@@ -101,7 +102,7 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
     `make corrections-base`, which compares the records in
     [.memory/corrections/](../../.memory/README.md) with `BASE`. Then come the
     unit and e2e tests with the coverage profile, the race detector, the
-    cross-arch `_examples/` build, and `make rust-check`. The job sets
+    and cross-arch `_examples/` build. The job sets
     `BASE: ${{ github.event.pull_request.base.sha }}` and checks out the full
     history (`fetch-depth: 0`) for it, so a pull request can add a record and
     fill an empty `promoted_to` once, and can never remove, rename or rewrite
@@ -121,20 +122,13 @@ PR template ──► review rubric ──► CI gates ──► corrections ─
     sets `pro: true` and OSS GoReleaser refuses to validate Pro fields. Without
     the key, the complementary guard emits `GORELEASER_KEY unavailable for this
     run; skipping goreleaser check.` and the job succeeds without validation.
-  - *Rust crate* (`rust`): `make rust-check` on the Rust toolchain that
-    [`mise.toml`](../../mise.toml) pins (installed by `jdx/mise-action`):
-    `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` (with the
-    shared vectors), check builds for `x86_64-pc-windows-gnu` and
-    `x86_64-apple-darwin`, and a `cargo tree` that holds only the crate
-    ([ADR-0003](../adr/0003-rust-crate-frostyard-problems-in-rust-folder.md)).
-    `make ci` runs the same target as its last step.
   - `make ci` also runs `make docs-check` before the tests — the exact 2
     commands of the Docs integrity job, in the same order
     (`node scripts/test-check-docs.mjs`, then `node scripts/check-docs.mjs`) —
     and the coverage pair of the Unit Tests job, so the docs gate and the
     coverage floor fail locally instead of only on GitHub.
   - `make check` (fmt → lint → vet → test for serial Make) remains the
-    optional developer formatting loop and reproduces the Go half locally,
+    optional developer formatting loop,
     including both passes over the example programs. Like `make ci`, it
     grades coverage only after `make test` succeeds, even under `make -j`.
     `make test` discards any old `coverage.out` and uses an absolute path so
@@ -208,7 +202,7 @@ must rely on a trusted validation run before tagging.
 Re-run every gate locally before pushing:
 
 ```
-make ci                           # the canonical gate, what the Verify job runs: verify, corrections, docs, coverage floor, race, cross-arch, Rust
+make ci                           # the canonical gate, what the Verify job runs: verify, corrections, docs, coverage floor, race, cross-arch
 make check                        # optional developer formatting loop (rewrites files with gofmt -w)
 make docs-check                   # the docs gate alone: the fixture self-test, then the gate
 make test-coverage-check          # the coverage floor's self-test alone

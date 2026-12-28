@@ -1616,13 +1616,13 @@ func TestBaselineB13Dependabot(t *testing.T) {
 	r := loadRepo(t)
 	r.require(t, ".github/dependabot.yml")
 	entries := dependabotEntries(r.read(t, ".github/dependabot.yml"))
-	for _, want := range []string{"github-actions", "gomod", "cargo"} {
+	for _, want := range []string{"github-actions", "gomod"} {
 		if _, ok := entries[want]; !ok {
 			t.Errorf("dependabot.yml has no %s entry", want)
 		}
 	}
-	if got := entries["cargo"]; got != "/rust" {
-		t.Errorf("the cargo entry watches %q, want /rust (ADR-0003)", got)
+	if got, ok := entries["cargo"]; ok {
+		t.Errorf("stale Dependabot cargo entry for %s: this repo no longer ships a Rust crate", got)
 	}
 }
 

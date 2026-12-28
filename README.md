@@ -5,8 +5,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/frostyard/std.svg)](https://pkg.go.dev/github.com/frostyard/std)
 
 std is a Go module of standard-library-only shared packages for frostyard
-programs — updex, clix, chairlift and other tools — and it carries the Rust
-crate `frostyard-problems` for frostyard apps written in Rust.
+programs — updex, clix, chairlift and other tools.
 
 **Status:** pre-release. Releases are `v0` tags, and the API can change between minor releases.
 
@@ -18,16 +17,12 @@ crate `frostyard-problems` for frostyard apps written in Rust.
 | --- | --- |
 | [`reporter`](docs/specs/reporter-package.md) | A `Reporter` interface for progress output, with text, JSON Lines and silent implementations. |
 | [`problems`](docs/specs/problems-package.md) | Writes the panics and coded errors of an app to the local systemd journal as problem records, and reads them back. |
-| [`rust/`](rust/README.md) (`frostyard-problems`) | The same record writer for Rust apps, in the Rust standard library only. |
 
 ## Install
 
 ```sh
 go get github.com/frostyard/std
 ```
-
-The Rust crate is not on crates.io: add it as a cargo git dependency on a
-std tag, as [rust/README.md](rust/README.md) shows.
 
 ## Use
 
@@ -53,7 +48,7 @@ func main() {
 ## Develop
 
 ```sh
-mise install   # golangci-lint, svu, Rust
+mise install   # golangci-lint, svu, Node.js
 make ci        # the canonical gate (what CI's Verify job runs)
 ```
 

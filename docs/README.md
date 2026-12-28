@@ -48,8 +48,7 @@ Org-wide decisions binding this repo are listed in [org-adrs.md](org-adrs.md).
   formatting
 - [Problems package](specs/problems-package.md) — the `problems` API, the
   journal fields of a record, the transport rules, the crash-file format,
-  the reader rules, the shared test vector format, and the Rust crate
-  `frostyard-problems` (`rust/`)
+  the reader rules (including older Rust records), and the test vector format
 - [PR review rubric](specs/pr-review-rubric.md) — the checklist every review
   applies, rows = the repo's verifiable gates (`docs/review-rubric.md` is its
   alias)

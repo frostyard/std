@@ -1,24 +1,21 @@
 # Contributing to std
 
 std is a small set of shared Go packages (progress reporting and problem
-records), plus a Rust crate in [`rust/`](rust/README.md) that writes the same
-problem records. Neither takes third-party dependencies.
+records) with no third-party dependencies.
 
 ## Build and test
 
-You need Git, Make, a C compiler (for the race detector and Rust) and
+You need Git, Make, a C compiler (for the race detector) and
 [mise](https://mise.jdx.dev/),
 [activated in your shell](https://mise.jdx.dev/getting-started.html). From your
 clone:
 
 ```sh
-mise install   # Go, Rust, Node.js and the linter, at this project's versions
-make ci        # the full local gate: Go and Rust checks and tests
+mise install   # Go, Node.js and the linter, at this project's versions
+make ci        # the full local gate
 ```
 
-While you work, `make test` runs the Go tests and `make rust-check` checks the
-Rust crate. `make fmt` formats Go; run `cargo fmt` in `rust/` for Rust. The Go
-and Rust rules for problem records must match, so change both together.
+While you work, `make test` runs the Go tests and `make fmt` formats Go.
 
 For docs changes, run `make docs-check` to run just the docs gate and its
 fixture tests. This also works when your checkout path contains spaces.

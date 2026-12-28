@@ -32,8 +32,7 @@ the diff, L3 skim, L4 title and CI. -->
       verify`, the corrections check, `make docs-check` (the docs gate and its
       fixture self-test), unit + `tests/e2e` with the coverage profile, the
       95.0% coverage floor (`make test-coverage-check`, then `make
-      coverage-check`), the race detector, the cross-arch `_examples/` build,
-      and the Rust crate
+      coverage-check`), the race detector, and the cross-arch `_examples/` build
 - [ ] `make check` — optional developer formatting loop: `gofmt -w`,
       `golangci-lint run` (`.golangci.yml`), `go test -v ./...` and the
       coverage floor

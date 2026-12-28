@@ -6,9 +6,7 @@ name: CI
 # mirrors), and a govulncheck security scan (pinned v1.11.0 — std is
 # dependency-free, so this is the reachable standard-library advisory signal
 # every consumer inherits); docs-gate is the docs-integrity check from
-# ADR-0001; the rust job checks the Rust crate frostyard-problems in rust/
-# (ADR-0003) with `make rust-check`, on the Rust toolchain that mise.toml
-# pins. The Verify job is the CI entry of core ADR-0071 row B12, in form 1 of
+# ADR-0001. The Verify job is the CI entry of core ADR-0071 row B12, in form 1 of
 # ADR-0073: it runs `make ci`, the same command a developer runs locally
 # (ADR-0044). Every checkout sets `persist-credentials: false` (ADR-0021, row
 # B5). Actions are pinned by commit SHA with least-privilege permissions
@@ -225,15 +223,14 @@ jobs:
           go-version-file: go.mod
 
       # mise.toml and mise.lock are the single source of every tool pin
-      # (core ADR-0043): this installs exactly the locked golangci-lint, Node
-      # and Rust toolchain, checksum-verified, the same way a developer's
-      # `mise install` does. Go still comes from actions/setup-go above
-      # (go.mod's `go` line).
+      # (core ADR-0043): this installs exactly the locked golangci-lint and
+      # Node, checksum-verified, the same way a developer's `mise install`
+      # does. Go comes from actions/setup-go above (go.mod's `go` line).
       - name: Install pinned tools
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           install: true
-          install_args: golangci-lint node rust
+          install_args: golangci-lint node
           cache: true
 
       # This job is the CI entry of core ADR-0071 row B12, in form 1 of
@@ -246,34 +243,6 @@ jobs:
         run: make ci
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-
-  rust:
-    name: Rust crate
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # mise.toml pins rust 1.99.1 with clippy, rustfmt and the Windows and
-      # macOS targets; mise.lock records the version, and rustup checks each
-      # download against the Rust channel manifest (core ADR-0043). The
-      # same pin serves `mise install` on a developer machine and a worker.
-      - name: Install the pinned Rust toolchain
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
-        with:
-          install: true
-          install_args: rust
-          cache: true
-
-      # cargo fmt, clippy, the tests (with the shared vectors in
-      # problems/testdata/vectors/), check builds for x86_64-pc-windows-gnu
-      # and x86_64-apple-darwin, and a cargo tree that holds only the crate.
-      - name: Check the Rust crate
-        run: make rust-check
 
   docs-gate:
     name: Docs integrity
