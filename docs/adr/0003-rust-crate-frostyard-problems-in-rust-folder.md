@@ -1,6 +1,6 @@
 # 0003 — The Rust crate frostyard-problems lives in rust/ of std
 
-- **Status:** Accepted
+- **Status:** Superseded by [0005](0005-retire-the-rust-problem-writer.md)
 - **Date:** 2026-11-05
 
 ## Context

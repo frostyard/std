@@ -30,6 +30,8 @@ Org-wide decisions binding this repo are listed in [org-adrs.md](org-adrs.md).
   in `mise.toml`, a cargo CI job, and a cargo git dependency on a std tag
 - [0004 — Give contributors their own guide](adr/0004-give-contributors-their-own-guide.md)
   — `CONTRIBUTING.md` is a regular file, not an alias; amends 0001 in part
+- [0005 — Retire the Rust problem writer](adr/0005-retire-the-rust-problem-writer.md)
+  — remove the crate and its checks; keep old tags and read old journal records
 
 ### Design
 
