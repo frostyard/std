@@ -51,7 +51,7 @@
 │   ├── pull_request_template.md, ISSUE_TEMPLATE/, prompts/
 │   ├── copilot-instructions.md -> ../AGENTS.md
 │   └── dependabot.yml     # Dependabot config (Go modules and GitHub Actions, monthly)
-├── policies/agent-governance.json  # Fluent enrollment surface (core repository-surfaces v1)
+├── policies/agent-governance.json  # Agent governance policy (core repository-surfaces v1)
 ├── scripts/check-docs.mjs # Docs-integrity gate (index, links, aliases; .coverage-thresholds.json)
 ├── scripts/check-corrections.mjs  # Corrections gate (byte-identical copy of core's script; make corrections-check, make corrections-base)
 ├── .agents/skills/        # Skills synced from frostyard/core (.claude/skills -> here)
@@ -223,9 +223,8 @@ else is published.
 ## Agent governance
 
 `policies/agent-governance.json` is std's agent-governance surface under
-frostyard/core's repository-surfaces contract v1 — with `AGENTS.md`,
-`.agents/skills/`, and `docs/README.md` it is what Fluent reads to enroll the
-repository. Deny by default; read/write/run-tests allowed; issues, PRs, and
+frostyard/core's repository-surfaces contract v1. Deny by default;
+read/write/run-tests allowed; issues, PRs, and
 follow-ups review-required; `.github/workflows/**` and the release surface
 are review-required at high risk. `.claude/settings.json` enforces the same
 limits at the tool layer. Rationale:

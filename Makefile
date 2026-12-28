@@ -4,8 +4,8 @@
 GO := go
 GOFMT := gofmt
 # Pinned golangci-lint release, read from mise.toml — the single source of
-# every tool pin (core ADR-0043): `mise install` provisions it locally, in CI
-# (jdx/mise-action), and on Snowcat workers, verified against mise.lock.
+# every tool pin (core ADR-0043): `mise install` provisions it locally and
+# in CI (jdx/mise-action), verified against mise.lock.
 # Bump it there in a dedicated commit; never edit this line.
 GOLANGCI_LINT_VERSION := $(strip $(shell sed -n 's/^golangci-lint = "\(.*\)"/\1/p' mise.toml))
 # Pinned svu release for `make bump`, read from mise.toml like the

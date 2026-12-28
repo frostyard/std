@@ -48,8 +48,7 @@ jobs:
 
       # mise.toml and mise.lock are the single source of every tool pin
       # (core ADR-0043): this installs exactly the locked golangci-lint,
-      # checksum-verified, the same way a developer's `mise install` and a
-      # Snowcat worker's target preparation do, so the three cannot drift.
+      # checksum-verified, the same way a developer's `mise install` does.
       # Go still comes from actions/setup-go above (go.mod's `go` line).
       - name: Install pinned tools
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0

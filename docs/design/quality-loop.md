@@ -176,8 +176,7 @@ analyzed without editing [ci.yml](../../.github/workflows/ci.yml) or the
   [policies/agent-governance.json](../../policies/agent-governance.json)
   states the same limits as machine-readable policy under frostyard/core's
   repository-surfaces contract v1 (deny by default; workflows and the release
-  surface review-required at high risk) — it is also the surface Fluent reads
-  to enroll std.
+  surface review-required at high risk).
 - **Observe** — the [PR acceptance metric](../specs/pr-acceptance-metric.md)
   summarizes the stream; it informs, never gates.
 

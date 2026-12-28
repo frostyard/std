@@ -48,7 +48,7 @@ whichever agent you are:
 ### Prerequisites
 
 - **Go 1.27.5** (`go.mod`'s `go 1.27.5` line is the only Go pin; CI's
-  `actions/setup-go`, `mise`, and Snowcat workers all read it, and `go.mod`
+  `actions/setup-go` and `mise` both read it, and `go.mod`
   has no `toolchain` line — baseline row B11, core ADR-0043). It is also the
   minimum Go for a module that imports std.
 - `make`
@@ -412,11 +412,9 @@ Dependencies and consumers:
 ## Agent limits and governance
 
 - [`policies/agent-governance.json`](policies/agent-governance.json) is this
-  repository's agent-governance surface under frostyard/core's
-  repository-surfaces contract v1 — the file Fluent reads (from GitHub, at
-  the observed default-branch head) when enrolling std in its fleet,
-  alongside `AGENTS.md`, `.agents/skills/`, and `docs/README.md`. Deny by
-  default; read, write, and run-tests allowed; issues, pull requests, and
+  repository's agent-governance policy under frostyard/core's
+  repository-surfaces contract v1. Deny by default; read, write, and
+  run-tests allowed; issues, pull requests, and
   follow-ups review-required; `.github/workflows/**` and the release surface
   (`.goreleaser.yaml`, `.svu.yml`, `.github/workflows/release.yml`) are
   review-required at high risk. Change it only alongside the matching ADR
