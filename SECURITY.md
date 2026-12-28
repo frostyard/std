@@ -1,18 +1,16 @@
 # Security policy
 
-std is a Go library (`reporter`, `problems`) with no dependencies, and a Rust
-crate (`frostyard-problems` in `rust/`) that uses only the Rust standard
-library. Its `problems` code writes problem records to the local systemd
+std is a Go library (`reporter`, `problems`) with no dependencies. Its
+`problems` code writes problem records to the local systemd
 journal and reads them back. Please report security problems privately, as
 described below.
 
 ## Supported versions
 
-Only the latest release tag receives security fixes. Today that is `v0.5.0`;
-see the [releases page](https://github.com/frostyard/std/releases) for the
-current one. The Go module and the Rust crate share the same tags: a fix
-ships in 1 tag for both. Older tags do not receive fixes — update to the
-latest tag.
+Only the latest release tag receives security fixes. See the
+[releases page](https://github.com/frostyard/std/releases) for the current
+one. Older tags, including past versions of the retired Rust writer, do
+not receive fixes.
 
 ## Report a vulnerability
 
@@ -37,10 +35,10 @@ The library runs inside the app that imports it, with that app's rights.
 These areas are the most sensitive:
 
 - The journal transport: 1 non-blocking `AF_UNIX` datagram per record to
-  `/run/systemd/journal/socket` (`problems/transport_linux.go`, `rust/src/transport.rs`).
+  `/run/systemd/journal/socket` (`problems/transport_linux.go`).
   A record is dropped silently on any send failure.
 - The reader and the record validation (`problems/reader.go`,
-  `problems/problems.go`, `rust/src/validate.rs`): the output of
+  `problems/problems.go`): the output of
   `journalctl -o json --all` is untrusted input, and only journald's own `_`
   fields are trusted.
 - The crash files written by `CrashOutput` (`problems/crash_linux.go`): the

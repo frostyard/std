@@ -1,5 +1,5 @@
-# frostyard.problem/1 shared test vectors for the std problems package (Go)
-# and the frostyard-problems crate (Rust). Format: README.md in this folder.
+# frostyard.problem/1 test vectors for the std problems package (Go). Some
+# describe Rust records, which the reader validates. Format: README.md here.
 # Contract: frostyard/core docs/specs/problem-report.md.
 
 # A valid Go error. MESSAGE is local only; it never reaches the payload.
@@ -128,7 +128,7 @@ payload.frames: runtime.main
 payload.frames: runtime.goexit
 expect: ok
 
-# A valid Rust panic with a location. Only the Rust writer writes it; both readers validate it.
+# A valid Rust panic with a location. Written by the former Rust writer; the reader validates it.
 vector: rust-panic-location
 type: write
 in.app_id: org.frostyard.Frostmail
@@ -158,7 +158,7 @@ payload.class: panic
 payload.location: src/sync/imap.rs:214
 expect: ok
 
-# A valid Rust error. Only the Rust writer writes it; both readers validate it.
+# A valid Rust error. Written by the former Rust writer; the reader validates it.
 vector: rust-error
 type: write
 in.app_id: org.frostyard.Frostmail

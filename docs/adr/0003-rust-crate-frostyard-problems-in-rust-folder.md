@@ -1,6 +1,6 @@
 # 0003 — The Rust crate frostyard-problems lives in rust/ of std
 
-- **Status:** Accepted
+- **Status:** Superseded by [0005](0005-retire-the-rust-problem-writer.md)
 - **Date:** 2026-11-05
 
 ## Context
@@ -161,6 +161,6 @@ section "Rust crate" of [specs/problems-package.md](../specs/problems-package.md
 
 - Shapes: [specs/problems-package.md](../specs/problems-package.md),
   [design/overview.md](../design/overview.md), the crate's
-  [README](../../rust/README.md)
+  [README at v0.5.2](https://github.com/frostyard/std/blob/v0.5.2/rust/README.md)
 - Builds on: [ADR-0002](0002-problems-package-writes-to-the-journal-only.md),
   [core spec problem-report.md](https://github.com/frostyard/core/blob/main/docs/specs/problem-report.md)

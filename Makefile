@@ -1,14 +1,11 @@
-.PHONY: all clean fmt lint lint-version-check vet verify tidy-diff gofmt-check test test-cover coverage-check test-coverage-check docs-check tidy check ci corrections-check corrections-base rust-check svu-version-check bump help
+.PHONY: all clean fmt lint lint-version-check vet verify tidy-diff gofmt-check test test-cover coverage-check test-coverage-check docs-check tidy check ci corrections-check corrections-base svu-version-check bump help
 
 # Go commands
 GO := go
 GOFMT := gofmt
-# The Rust crate in rust/ (ADR-0003); rust 1.99.1 and its targets come from
-# mise.toml through `mise install`.
-CARGO := cargo
 # Pinned golangci-lint release, read from mise.toml — the single source of
-# every tool pin (core ADR-0043): `mise install` provisions it locally, in CI
-# (jdx/mise-action), and on Snowcat workers, verified against mise.lock.
+# every tool pin (core ADR-0043): `mise install` provisions it locally and
+# in CI (jdx/mise-action), verified against mise.lock.
 # Bump it there in a dedicated commit; never edit this line.
 GOLANGCI_LINT_VERSION := $(strip $(shell sed -n 's/^golangci-lint = "\(.*\)"/\1/p' mise.toml))
 # Pinned svu release for `make bump`, read from mise.toml like the
@@ -186,10 +183,8 @@ check: fmt lint vet test test-coverage-check
 # architecture `_examples/` build below is not exclusive to this target: the
 # workflow's Examples Cross-Arch Build job (`examples-build`) builds the same
 # programs, enumerated by the same scripts/example-dirs.sh, for the same
-# linux/amd64 and linux/arm64 pair, so the two cannot drift. The last step,
-# `make rust-check`, checks the Rust crate in rust/ (ADR-0003) with the same
-# commands as the workflow's Rust crate job (`rust`), so it needs cargo from
-# `mise install`. The first steps after `make verify` are the corrections ones:
+# linux/amd64 and linux/arm64 pair, so the two cannot drift. The first steps
+# after `make verify` are the corrections ones:
 # `make corrections-check` checks the format of every record in
 # .memory/corrections/ and `make corrections-base`, when BASE is set, compares
 # them with BASE (the append-only rule of core ADR-0081). They are cheap and run
@@ -210,7 +205,7 @@ check: fmt lint vet test test-coverage-check
 #
 # Keep this comment, the `## ci` help line, AGENTS.md's Commands block, and
 # docs/org-adrs.md's ADR-0038 and ADR-0044 entries saying the same thing.
-## ci: Canonical local gate, sequential and fail-fast — `make verify` first (tidy diff and no go.sum, gofmt, lint at the pin, vet, tests), then the corrections check (make corrections-check, then make corrections-base against BASE when it is set), the docs check (make docs-check: node scripts/test-check-docs.mjs, then node scripts/check-docs.mjs), unit+e2e tests with the coverage profile, the coverage floor (make test-coverage-check, then make coverage-check on the fresh coverage.out), race, cross-arch build of _examples/, and the Rust crate (make rust-check). Not a mirror of the GitHub workflow (Security Scan and Release config are not run here; the docs check is also the Docs integrity job, the coverage floor the Unit Tests job, the cross-arch example build the Examples Cross-Arch Build job, and the Rust crate check the Rust crate job); the CI Verify job runs this target with BASE set to the pull request's base commit (core ADR-0038, ADR-0044, ADR-0073 form 1)
+## ci: Canonical local gate, sequential and fail-fast — `make verify` first (tidy diff and no go.sum, gofmt, lint at the pin, vet, tests), then the corrections check (make corrections-check, then make corrections-base against BASE when it is set), the docs check (make docs-check: node scripts/test-check-docs.mjs, then node scripts/check-docs.mjs), unit+e2e tests with the coverage profile, the coverage floor (make test-coverage-check, then make coverage-check on the fresh coverage.out), race, and cross-arch build of _examples/. Not a mirror of the GitHub workflow (Security Scan and Release config are not run here; the docs check is also the Docs integrity job, the coverage floor the Unit Tests job, and the cross-arch example build the Examples Cross-Arch Build job); the CI Verify job runs this target with BASE set to the pull request's base commit (core ADR-0038, ADR-0044, ADR-0073 form 1)
 ci: verify
 	@echo "==> ci: corrections"
 	@$(MAKE) --no-print-directory corrections-check
@@ -233,29 +228,7 @@ ci: verify
 			GOOS=$$goos GOARCH=$$goarch $(GO) build -o /dev/null "$$dir" || exit 1; \
 		done; \
 	done
-	@echo "==> ci: rust crate"
-	@$(MAKE) --no-print-directory rust-check
 	@echo "==> ci passed"
-
-## rust-check: Check the Rust crate in rust/ (ADR-0003) — cargo fmt, clippy, tests, check builds for Windows and macOS, and no dependency (requires cargo from mise install; the CI Rust crate job runs it)
-rust-check:
-	@command -v $(CARGO) >/dev/null 2>&1 || { \
-		echo "cargo not installed; provision every pinned tool with:"; \
-		echo "mise install"; \
-		exit 1; \
-	}
-	cd rust && $(CARGO) fmt --check
-	cd rust && $(CARGO) clippy --all-targets --locked -- -D warnings
-	cd rust && $(CARGO) test --locked
-	cd rust && $(CARGO) check --locked --target x86_64-pc-windows-gnu
-	cd rust && $(CARGO) check --locked --target x86_64-apple-darwin
-	@tree="$$(cd rust && $(CARGO) tree --locked --edges normal,build,dev --prefix none)" || exit 1; \
-	if [ "$$(printf '%s\n' "$$tree" | wc -l)" -ne 1 ] || [ "$${tree%% *}" != frostyard-problems ]; then \
-		echo "rust/ must use only the Rust standard library; cargo tree prints:"; \
-		echo "$$tree"; \
-		exit 1; \
-	fi; \
-	echo "cargo tree: $$tree (no dependency)"
 
 ## svu-version-check: Fail unless the svu on PATH is the mise.toml pin
 svu-version-check:

@@ -7,8 +7,6 @@
 - `reporter` — a progress-reporting interface and three implementations for human-readable, machine-readable, and silent output.
 - `problems` — writes problem records (panics and coded errors) of a frostyard app to the local systemd journal, and reads them back for chairlift. It never sends anything over a network ([ADR-0002](../adr/0002-problems-package-writes-to-the-journal-only.md), [specs/problems-package.md](../specs/problems-package.md)).
 
-Beside the Go module, the folder `rust/` holds the Rust crate `frostyard-problems`: the same problem-record writer and `validate` for frostyard Rust apps, stdlib only, run against the same shared vectors ([ADR-0003](../adr/0003-rust-crate-frostyard-problems-in-rust-folder.md), [specs/problems-package.md § Rust crate](../specs/problems-package.md#rust-crate)).
-
 ## Architecture
 
 ```
@@ -30,20 +28,7 @@ Beside the Go module, the folder `rust/` holds the Rust crate `frostyard-problem
 │   ├── read_linux.go      # Read: runs journalctl
 │   ├── other.go           # Non-Linux stubs (no journal)
 │   ├── *_test.go          # Unit and subprocess tests
-│   └── testdata/vectors/  # Shared Go/Rust test vectors (plain line format, README.md)
-├── rust/                  # Rust crate frostyard-problems (ADR-0003); its own cargo workspace root
-│   ├── Cargo.toml, Cargo.lock  # no dependency of any kind; publish = false
-│   ├── README.md          # Usage: cargo git dependency on a std tag
-│   └── src/
-│       ├── lib.rs         # Constants, Component, re-exports
-│       ├── patterns.rs    # Hand-written v1 matchers (semver, code, frame, location), allowlist, enums
-│       ├── validate.rs    # Detail, Invalid, validate (the rules of Go Validate)
-│       ├── journal.rs     # Native-protocol encoding, decode_entry, the MESSAGE cut
-│       ├── location.rs    # crate root and map_location: the "crate that installs the hook" rule
-│       ├── recorder.rs    # Recorder, error, install_panic_hook (record, then the previous hook)
-│       ├── rate.rs        # The process-wide rate cap (10 in any 60 s)
-│       ├── transport.rs   # 1 non-blocking UnixDatagram send (Linux); no-op elsewhere
-│       └── tests/         # Unit tests, the vector runner, the subprocess panic-hook test
+│   └── testdata/vectors/  # Go tests and Rust record compatibility vectors (plain line format, README.md)
 ├── _examples/             # Runnable example programs
 │   ├── deploy/            # Multi-step deployment pipeline
 │   ├── fileprocess/       # Batch file processing with progress
@@ -53,20 +38,20 @@ Beside the Go module, the folder `rust/` holds the Rust crate `frostyard-problem
 ├── docs/                  # All docs, core's four-category shape (formerly yeti/)
 │   ├── README.md          # Category table + index of every doc
 │   ├── org-adrs.md        # Core ADRs binding this repo
-│   ├── adr/               # Repo-local decisions — 0001 (conformance aliases), 0002 (problems: journal only), 0003 (Rust crate in rust/), 0004 (contributor guide)
+│   ├── adr/               # Repo-local decisions, including the Rust writer retirement (ADR-0005)
 │   ├── design/            # Living architecture docs — this file, quality-loop.md
 │   ├── specs/             # Exact contracts — reporter-package.md, problems-package.md, PR rubric, PR metric
 │   ├── plans/             # Design documents and implementation plans
 │   └── metrics.md, review-rubric.md, quality.md   # conformance aliases (ADR-0001)
 ├── .github/
-│   ├── workflows/ci.yml   # Lint, Security Scan, Unit Tests, Race Detection, Examples Cross-Arch Build, Verify (`make ci`), Rust crate, Docs integrity, Release config
+│   ├── workflows/ci.yml   # Lint, Security Scan, Unit Tests, Race Detection, Examples Cross-Arch Build, Verify (`make ci`), Docs integrity, Release config
 │   ├── workflows/release.yml  # On tag push: changelog-only GoReleaser release
 │   ├── workflows/risk-paths.yml  # Calls core's reusable PR triage workflow: a level label (`level:L1` to `level:L4`) and `risk:high` at L1 and L2 (ADR-0068, ADR-0077, ADR-0078)
 │   ├── risk-paths.json    # The high-risk paths, the level of each and why it is one (core risk-paths spec)
 │   ├── pull_request_template.md, ISSUE_TEMPLATE/, prompts/
 │   ├── copilot-instructions.md -> ../AGENTS.md
-│   └── dependabot.yml     # Dependabot config (Go modules, GitHub Actions, the Rust crate, monthly)
-├── policies/agent-governance.json  # Fluent enrollment surface (core repository-surfaces v1)
+│   └── dependabot.yml     # Dependabot config (Go modules and GitHub Actions, monthly)
+├── policies/agent-governance.json  # Agent governance policy (core repository-surfaces v1)
 ├── scripts/check-docs.mjs # Docs-integrity gate (index, links, aliases; .coverage-thresholds.json)
 ├── scripts/check-corrections.mjs  # Corrections gate (byte-identical copy of core's script; make corrections-check, make corrections-base)
 ├── .agents/skills/        # Skills synced from frostyard/core (.claude/skills -> here)
@@ -165,23 +150,10 @@ errors.
   validates each entry with `Validate`, the one validation path: journal
   records are untrusted, so a record that fails is dropped and counted, and
   only journald's own `_` fields are trusted.
-- **Shared vectors.** `problems/testdata/vectors/v1.txt` is a plain line
-  format so that the Rust crate (`rust/`) runs the same cases without
-  serde.
-- **Rust crate.** `frostyard-problems` in `rust/` writes the same records
-  with `FROSTYARD_RUNTIME=rust` and a `FROSTYARD_LOCATION` instead of
-  frames. `Recorder::install_panic_hook` records each panic first and then
-  calls the previous hook. It is `#[track_caller]` and takes the app's
-  `env!("CARGO_MANIFEST_DIR")`: the caller file and that folder give the
-  crate root (`""`, `src-tauri/`, or `src/apps/mail/` for a nested member),
-  and `map_location` keeps a location only for a relative file under
-  `<crate_root>src/`, so other crates, dependencies and the standard
-  library never get one; an unknown or ambiguous root gives no location.
-  `error` formats its error inside `catch_unwind`, only when it can write,
-  and leaks the payload of a caught panic. Its matchers are hand-written ports of the Go regular
-  expressions, and it validates Go records too (frames included), so both
-  validators accept and reject the same vectors
-  ([ADR-0003](../adr/0003-rust-crate-frostyard-problems-in-rust-folder.md)).
+- **Compatibility.** The reader still validates journal records from older
+  Rust apps. `problems/testdata/vectors/v1.txt` covers both runtimes. The Rust
+  writer remains in past tags, not on `main`
+  ([ADR-0005](../adr/0005-retire-the-rust-problem-writer.md)).
 - **Platforms.** The transport, `CrashOutput` and `Read` are Linux only
   (`_linux.go` files); other OSes get stubs that compile and do nothing, and
   `Read` wraps `errors.ErrUnsupported`.
@@ -196,7 +168,6 @@ The codebase uses modern Go features:
 ### Testing patterns
 
 - One test file per implementation (`text_test.go`, `json_test.go`, `noop_test.go`); `problems/` has one test file per source file
-- The Rust crate's tests (`rust/src/tests/`) bind a `UnixDatagram` in a new folder under the temporary folder, serialize the tests that send records with a static lock and reset the shared rate cap, run every shared vector, and re-run the test binary (`--exact`, an environment switch) to test the panic hook in a real panic
 - `problems` tests bind a `unixgram` socket in `t.TempDir()` and pass it with `WithSocket`; they replace the rate-cap clock instead of sleeping, and re-run the test binary (a `TestMain` switch on `PROBLEMS_TEST_HELPER`) for real panics and crashes
 - Standard `testing` package only — no test frameworks
 - Output captured via `bytes.Buffer`
@@ -215,13 +186,12 @@ Examples use a `-format` command-line flag to select between `text`, `json`, and
 ## Build & Test
 
 ```bash
-make ci              # Canonical gate (what CI's Verify job runs): verify, corrections, docs, coverage floor, race, cross-arch, Rust
+make ci              # Canonical gate (what CI's Verify job runs): verify, corrections, docs, coverage floor, race, cross-arch
 make check           # Optional developer formatting loop: fmt + lint + vet + test + coverage self-test + 95% floor
 make test            # Run all tests (unit + tests/e2e)
 make lint            # Run golangci-lint (.golangci.yml)
 make test-cover      # Tests with coverage + HTML report
 make bump            # Tag next semver with svu and push (triggers release.yml)
-make rust-check      # Rust crate: fmt, clippy, tests, Windows/macOS check builds, no dependency
 make corrections-check  # Corrections gate: the form of every record in .memory/corrections/
 make docs-check      # Docs-integrity gate and its fixture self-test (node scripts/test-check-docs.mjs, then node scripts/check-docs.mjs)
 ```
@@ -230,8 +200,8 @@ CI (`.github/workflows/ci.yml`) runs Lint, Security Scan, Unit Tests, Race
 Detection, Examples Cross-Arch Build (the same cross-compilation `make ci` runs
 locally), Verify (`make ci`, the canonical gate, in 1 step — core ADR-0073
 form 1, so the hosted gate and the local one are the same command and `make ci`
-runs `make verify` first, then the corrections, docs and coverage checks), Rust
-crate (`make rust-check`, also the last step of `make ci`), Docs integrity, and
+runs `make verify` first, then the corrections, docs and coverage checks),
+Docs integrity, and
 Release config on every
 PR, every push to `main`, and every merge-queue branch (`merge_group`);
 the loop around it — template, rubric, gates, corrections, metric, release
@@ -253,9 +223,8 @@ else is published.
 ## Agent governance
 
 `policies/agent-governance.json` is std's agent-governance surface under
-frostyard/core's repository-surfaces contract v1 — with `AGENTS.md`,
-`.agents/skills/`, and `docs/README.md` it is what Fluent reads to enroll the
-repository. Deny by default; read/write/run-tests allowed; issues, PRs, and
+frostyard/core's repository-surfaces contract v1. Deny by default;
+read/write/run-tests allowed; issues, PRs, and
 follow-ups review-required; `.github/workflows/**` and the release surface
 are review-required at high risk. `.claude/settings.json` enforces the same
 limits at the tool layer. Rationale:
@@ -277,6 +246,6 @@ demonstrate reporter usage).
 
 ## Downstream Consumers
 
-The `problems` package is written for frostyard apps (the S8 app ID allowlist: chairlift, nsl, intuneme, pilothouse, frostmail, frostnotes, frostread); chairlift uses its reader. Frostyard apps written in Rust use the crate `frostyard-problems` through a cargo git dependency on a std tag.
+The `problems` package is written for frostyard apps (the S8 app ID allowlist: chairlift, nsl, intuneme, pilothouse, frostmail, frostnotes, frostread); chairlift uses its reader.
 
 The `reporter` package is used by Frostyard CLI tools including `nbc`, `updex`, and `intuneme`. These tools use the `Reporter` interface for progress output during operations like disk management, package updates, and Intune management. The [clix](https://github.com/frostyard/clix) module provides a `NewReporter()` factory that selects the implementation based on `--json`/`--silent` flags.

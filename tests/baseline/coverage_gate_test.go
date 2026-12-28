@@ -65,7 +65,7 @@ func coverageGateFixture(t *testing.T, r *repo) string {
 	// Keep the real coverage producer and grader; replace only unrelated
 	// recipes so the fixture needs neither tool installs nor network access.
 	writeCoverageFixture(t, dir, "Makefile", r.read(t, "Makefile")+`
-fmt lint vet verify corrections-check corrections-base docs-check test-coverage-check rust-check: ; @:
+fmt lint vet verify corrections-check corrections-base docs-check test-coverage-check: ; @:
 `, 0o644)
 	writeCoverageFixture(t, dir, "go.mod", r.read(t, "go.mod"), 0o644)
 	writeCoverageFixture(t, dir, "scripts/check-coverage.sh", r.read(t, "scripts/check-coverage.sh"), 0o755)
