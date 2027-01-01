@@ -51,7 +51,7 @@ jobs:
       # checksum-verified, the same way a developer's `mise install` does.
       # Go still comes from actions/setup-go above (go.mod's `go` line).
       - name: Install pinned tools
-        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
           install: true
           install_args: golangci-lint
@@ -226,7 +226,7 @@ jobs:
       # Node, checksum-verified, the same way a developer's `mise install`
       # does. Go comes from actions/setup-go above (go.mod's `go` line).
       - name: Install pinned tools
-        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
           install: true
           install_args: golangci-lint node
